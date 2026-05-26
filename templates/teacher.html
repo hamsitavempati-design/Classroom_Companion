@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Teacher Control Dashboard</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #f4f6f9; margin: 0; padding: 30px; }
+        h1 { color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 10px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; background: white; box-shadow: 0 4px 6px rgba(0,0,0,0.1); border-radius: 8px; overflow: hidden; }
+        th, td { padding: 12px 15px; text-align: left; }
+        th { background: #34495e; color: white; text-transform: uppercase; font-size: 14px; }
+        tr:nth-child(even) { background: #f8f9fa; }
+        .status { padding: 5px 10px; border-radius: 20px; font-weight: bold; font-size: 12px; display: inline-block; }
+        .assigned { background: #e8f4fd; color: #3498db; }
+        .in_progress { background: #fef5e7; color: #f39c12; }
+        .stuck { background: #fdedec; color: #e74c3c; }
+        .completed { background: #eaf2f8; color: #2ecc71; }
+        .action-button { display: inline-block; margin-right: 8px; padding: 6px 10px; background: #2980b9; color: white; text-decoration: none; border-radius: 6px; font-size: 12px; }
+        .action-button:hover { background: #1c5980; }
+    </style>
+</head>
+<body>
+    <h1>📚 Classroom Companion: Teacher Overview Panel</h1>
+    <table>
+        <thead>
+            <tr>
+                <th>Assignment ID</th>
+                <th>Student</th>
+                <th>Assignment</th>
+                <th>Deadline</th>
+                <th>Status</th>
+                <th>Feedback</th>
+                        <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for task in assignments %}
+            <tr>
+                <td><strong>#{{ task.id }}</strong></td>
+                        <td>{{ task.student.name if task.student else 'User ' ~ task.student_id }}</td>
+                <td>{{ task.title }}</td>
+                <td>{{ task.deadline.strftime('%Y-%m-%d') }}</td>
+                <td><span class="status {{ task.status }}">{{ task.status.upper() }}</span></td>
+                <td><em>{{ task.feedback if task.feedback else 'No updates submitted yet' }}</em></td>
+                        <td>
+                            <a class="action-button" href="/dashboard/student/{{ task.student_id }}">View</a>
+                            {% if task.attachments %}
+                                <div class="attachments-list">
+                                    {% for att in task.attachments %}
+                                        <div class="attachment-row"><a href="/uploads/{{ att.stored_filename }}" target="_blank">{{ att.filename }}</a></div>
+                                    {% endfor %}
+                                </div>
+                            {% endif %}
+                            <form action="/dashboard/teacher/upload/{{ task.id }}" method="post" enctype="multipart/form-data" style="margin-top:8px; display:flex; gap:8px; align-items:center;">
+                                <input type="number" name="teacher_id" placeholder="Your teacher ID" required style="width:120px; padding:6px;" />
+                                <input type="file" name="file" required>
+                                <button type="submit" class="action-button">Upload</button>
+                            </form>
+                        </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>

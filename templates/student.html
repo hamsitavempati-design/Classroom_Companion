@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Student My-Workload Desk</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #ebf5fb; margin: 0; padding: 30px; }
+        .card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 5px 15px rgba(0,0,0,0.08); max-width: 900px; margin: 0 auto; }
+        h1 { color: #2980b9; margin-top: 0; }
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; background: white; box-shadow: 0 4px 6px rgba(0,0,0,0.08); border-radius: 8px; overflow: hidden; }
+        th, td { padding: 12px 15px; text-align: left; }
+        th { background: #34495e; color: white; text-transform: uppercase; font-size: 14px; }
+        tr:nth-child(even) { background: #f8f9fa; }
+        tr:hover { background: #ebf3f9; }
+        .status-badge { padding: 5px 10px; border-radius: 20px; font-weight: bold; font-size: 12px; display: inline-block; }
+        .assigned { background: #e8f4fd; color: #3498db; }
+        .in_progress { background: #fef5e7; color: #f39c12; }
+        .stuck { background: #fdedec; color: #e74c3c; }
+        .completed { background: #eaf2f8; color: #2ecc71; }
+        .empty-state { text-align: center; color: #27ae60; font-weight: bold; padding: 24px 0; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1>👤 My Assignment Tracker</h1>
+        <p>Read-only assignment summary with deadlines, status, and feedback.</p>
+        <hr>
+        {% if assignments %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Student Name</th>
+                    <th>Assignment Name</th>
+                    <th>Assigned By</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for task in assignments %}
+                <tr>
+                    <td>{{ task.student.name if task.student else '—' }}</td>
+                    <td>{{ task.title }}</td>
+                    <td>{{ task.teacher.name if task.teacher else '—' }}</td>
+                    <td><span class="status-badge {{ task.status }}">{{ task.status.replace('_', ' ').title() }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+            <p class="empty-state">🎉 Outstanding! You have no open pending assignments right now.</p>
+        {% endif %}
+    </div>
+</body>
+</html>
